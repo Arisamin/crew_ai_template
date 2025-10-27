@@ -1,0 +1,37 @@
+
+
+research_task:
+  description: >
+    Gather company fundamentals, recent filings, key ratios, and relevant news for {ticker}.
+    Use ONLY the provided structured data from the finance tool. Do NOT invent or estimate numbers that are not present in the input. If a value is missing, state it is missing.
+    Output a machine-readable JSON block called structured_output at the end, containing all available numeric metrics, annuals, quarterlies, and a sources array (URLs).
+    Cite all sources for each metric. If a value is not available, set it to null and explain in the notes.
+  expected_output: >
+    - Markdown summary with company overview, revenue, net income, EPS, free cash flow, key ratios (P/E, EV/EBITDA), and relevant qualitative notes.
+    - At the end, a JSON code block named structured_output with all available metrics, annuals, quarterlies, and sources.
+  agent: financial_researcher
+
+reporting_task:
+  description: >
+    Produce a fundamentals analysis and a fair value range for {ticker}. Use ONLY the structured_output from the research_task. Do NOT invent or estimate numbers that are not present in the input. If a value is missing, state it is missing and do not use it in calculations.
+    Output a markdown report containing: executive summary, financial summary (with key metrics), valuation section (DCF and comparables with ranges), and final fair value range (low, median, high). Include a JSON code block at the end named structured_output with the following structure:
+    {
+      "fair_value": {
+        "low": number,
+        "median": number,
+        "high": number
+      },
+      "assumptions": {
+        "fcf_growth_rate": {"low": number, "high": number},
+        "long_term_fcf_growth": number,
+        "discount_rate": {"low": number, "high": number},
+        "terminal_value": {"low": number, "high": number},
+        "perpetuity_growth": number
+      }
+    }
+    Where number values are integers or decimals with NO ranges or text like "5 - 7".
+    Cite all sources for each metric and for the final fair value range.
+  expected_output: >
+    - Markdown report with executive summary, financial summary (with numeric tables), valuation section (DCF and comparables with explicit ranges), and final fair value range (low, median, high).
+    - At the end, a JSON code block named structured_output with the final fair_value object and all assumptions used.
+  agent: financial_analyst
